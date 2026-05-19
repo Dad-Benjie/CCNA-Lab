@@ -1,0 +1,70 @@
+!D18 Multilayer SW
+
+!@R1
+en
+sh ip int br
+sh ip route
+
+  conf t
+    no int g0/0.10
+    no int g0/0.20
+    no int g0/0.30
+  do sh ip int br
+
+  int g0/0
+    ip add 10.0.0.194 255.255.255.252
+    desc ## to SW2 Multilayer ##
+    no shut
+  do sh ip int br
+
+
+!@SW2 Multi
+
+en
+sh run
+sh ip int br
+sh vlan br
+
+
+  conf t !remove ROAS, create P2P
+    default int g1/0/2
+    sh run
+
+    int g1/0/2
+    ip ? !wala pang ip add dahil hindi pa naka no switchpoprt
+    no switchport
+    ip add 10.0.0.193 255.255.255.252
+    desc ## to R1 ## 
+    no shut
+    do sh ip route
+    !nothing pa kasi hindi pa config as ip routing
+
+    ip routing
+    do sh ip route
+    !may C at L na
+
+    ip route 0.0.0.0 0.0.0.0 10.0.0.194
+    do sh ip route
+  exit
+
+!SVIs
+
+sh vlan br !to check 1st if needed vlans exists
+
+  conf t
+    int vlan 10
+    ip add 10.0.0.62 255.255.255.192    
+    int vlan 20
+    ip add 10.0.0.126 255.255.255.192
+    int vlan 30
+    ip add 10.0.0.190 255.255.255.192
+  do sh ip int br
+  do sh ip route
+
+
+
+
+
+
+
+
