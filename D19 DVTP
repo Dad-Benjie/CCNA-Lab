@@ -129,6 +129,10 @@ conf t
 
 !check if all switchport access are dtp disabled. yes
 
+vtp password cisco ! config on both switch
+!vtp password set
+!if match on both switch, accept changes. If not match, no changes
+
   
 
 
