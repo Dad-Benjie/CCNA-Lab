@@ -1,0 +1,138 @@
+!D19 DVTP
+
+!@SW1
+en
+
+sh int g0/1 sw
+conf t
+  int g0/1
+  switchport mode trunk
+  do sh int g0/1 sw !changed na dapat from dynamic auto to trunk ang administrative at operational mode
+
+  switchport nonegotiate 
+  do sh int g0/1 sw !dapat Off na ang Negotiation of trunking
+
+
+!@SW2
+
+sh int g0/1 sw
+sh int g0/2 sw
+
+conf t
+  int range g0/1-2
+  switchport mode trunk
+  
+  do sh int g0/1 sw !changed na dapat from dynamic auto to trunk ang administrative at operational mode
+  o sh int g0/2 sw
+
+  int g0/1
+  switchport nonegotiate 
+  do sh int g0/1 sw !dapat Off na ang Negotiation of trunking
+
+  int g0/2
+  switchport nonegotiate 
+  do sh int g0/2 sw
+
+!@SW3
+sh int g0/1 sw
+conf t
+  int g0/1
+  switchport mode trunk
+  do sh int g0/1 sw !changed na dapat from dynamic auto to trunk ang administrative at operational mode
+
+  switchport nonegotiate 
+   do sh int g0/1 sw !dapat Off na ang Negotiation of trunking
+
+
+
+!SW1
+en
+sh vtp status
+sh vlan br
+
+  conf t
+      vtp domain CCNA
+      sh vtp status
+
+vlan 10 !vlan creation
+vlan 20
+vlan 30
+do sh vtp status
+do sh vlan br
+
+!@SW2 and SW3 !check if vlan 10 20 30 are created also, and vtp domain name
+
+en
+sh vtp status
+sh vlan br
+!confirmed
+
+!@SW2
+en
+conf t
+  vtp mode transparent
+  do sh vtp status
+
+  vlan 40
+  do sh vlan br !vlan 40 added
+
+!check at SW1 and SW2 if vlan 40 are also added
+!no added vlan 40
+
+
+!SW3
+en
+conf t
+  vtp mode client
+  do sh vtp status !check if vtp operating mode is client. yes
+
+  vlan 50 !not allowed to create when in client mode
+
+!5. config hosts
+!@SW1
+en
+conf t
+  int range f0/1-2
+  sw mode access
+  switchport access vlan 10
+
+  int f0/3
+  sw mode access
+  sw access vlan 20
+  do sh vlan br
+
+!@SW2
+en
+conf t
+  int range f0/1-2
+  sw mode access
+  switchport access vlan 40
+  do sh vlan br
+
+!@SW3
+en
+conf t
+  int range f0/2-3
+  sw mode access
+  switchport access vlan 30
+  do sh vlan br
+
+  int f0/1
+  sw mode access
+  switchport access vlan 10
+  do sh vlan br
+
+  int f0/4
+  sw mode access
+  switchport access vlan 20
+  do sh vlan br
+
+!check if all switchport access are dtp disabled. yes
+
+  
+
+
+
+
+
+
