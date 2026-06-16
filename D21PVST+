@@ -1,0 +1,56 @@
+!D21PVST+
+
+!all switch
+enable
+show spanning-tree
+
+!@SW1
+enable
+conf t
+  spanning-tree vlan 1 root primary
+  spanning-tree vlan 2 root secondary
+do sh sp
+
+!@SW2
+enable
+conf t
+  spanning-tree vlan 2 root primary
+  spanning-tree vlan 1 root secondary
+do sh sp
+
+
+!@SW4
+enable
+conf t
+  int f0/2
+  spanning-tree cost 100
+do sh sp
+!will select a diff root port
+
+!@SW1
+enable
+conf t
+int f0/1
+  spanning-tree vlan 1 port-priority 240
+!@SW3
+  enable
+  sh sp vlan 1
+  !did not select diff root port bec cost and br ID did not change; 3rd criteria lang si neighbor port priority sa root port selection process
+
+!@SW3
+  enable
+  conf t
+    int f0/3
+    sp portfast
+    sp bpduguard enable
+!try link lights on and observe, disconnect and connect PC
+!try connecting to SW
+
+!@SW4
+  enable
+  conf t
+    int f0/3
+    spanning-tree portfast
+    spanning-tree bpduguard enable
+
+
