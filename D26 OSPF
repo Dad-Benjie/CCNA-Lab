@@ -1,0 +1,116 @@
+!D26 OSPF
+
+enable
+configure terminal
+  hostname R1
+  
+  interface g3/0
+  ip address 203.0.113.1 255.255.255.252
+  no shut
+
+  interface g0/0
+  ip address 10.0.12.1 255.255.255.252
+  no shut
+
+  interface f1/0
+  ip address 10.0.13.1 255.255.255.252
+  no shut
+
+  interface loopback 0
+  ip address 1.1.1.1 255.255.255.255
+
+router ospf 1
+  network 10.0.12.0 0.0.0.3 area 0
+  network 10.0.13.0 0.0.0.3 area 0
+  network 1.1.1.1 0.0.0.0 area 0
+  passive-interface l0
+
+
+enable
+configure terminal
+  hostname R2
+  interface g0/0
+  ip address 10.0.12.2 255.255.255.252
+  no shut
+
+  interface f1/0
+  ip address 10.0.24.1 255.255.255.252
+  no shut
+
+  interface loopback 0
+  ip address 2.2.2.2 255.255.255.255
+
+router ospf 1
+  network 10.0.12.0 0.0.0.3 area 0
+  network 10.0.24.0 0.0.0.3 area 0
+  network 2.2.2.2 0.0.0.0 area 0
+  passive-interface l0
+
+
+enable
+configure terminal
+  hostname R3
+
+  interface f1/0
+  ip address 10.0.13.2 255.255.255.252
+  no shut
+
+  interface f2/0
+  ip address 10.0.34.1 255.255.255.252
+  no shut
+
+  interface loopback 0
+  ip address 3.3.3.3 255.255.255.255
+
+router ospf 1
+  network 10.0.13.0 0.0.0.3 area 0
+  network 10.0.34.0 0.0.0.3 area 0
+  network 3.3.3.3 0.0.0.0 area 0
+  passive-interface l0
+
+
+
+enable
+configure terminal
+  hostname R4
+  
+  interface g0/0
+  ip address 192.168.4.254 255.255.255.0
+  no shut
+
+  interface f1/0
+  ip address 10.0.24.2 255.255.255.252
+  no shut
+
+  interface f2/0
+  ip address 10.0.34.2 255.255.255.252
+  no shut
+
+  interface loopback 0
+  ip address 4.4.4.4 255.255.255.255
+
+router ospf 1
+  no auto-summary
+  network 10.0.24.0 0.0.0.3 area 0
+  network 10.0.34.0 0.0.0.3 area 0
+  network 192.168.4.0 0.0.0.255 area 0
+  network 4.4.4.4 0.0.0.0 area 0
+  passive-interface l0
+
+
+
+
+
+!On R1
+
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+
+router ospf 1
+default-information originate
+
+
+!On R1, 2, 3, 4
+sh ip protocol
+sh ip route
+!May O*E2
+
