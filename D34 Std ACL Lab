@@ -1,0 +1,46 @@
+!OSPF and Standard ACL
+
+!on R1
+en
+conf t
+router ospf 1
+network 172.16.0.0 0.0.255.255 area 0
+network 203.0.113.0 0.0.0.3 area 0
+
+
+!on R2
+en
+conf t
+router ospf 1
+network 192.168.0.0 0.0.255.255 area 0
+network 203.0.113.0 0.0.0.3 area 0
+do sh ip ospf nieghbor
+do sh ip route
+
+
+!ACL
+
+!on R2 g0/0
+access-list 1 permit 172.16.1.1 0.0.0.0
+access-list 1 permit 172.16.2.1
+!implicit deny
+
+!on R2 g0/0
+ip access-list standard TO_192.168.1.0/24
+10 permit 172.16.1.1
+20 permit 172.16.2.1
+!implicit deny
+
+! on R2's g0/1 
+ip access-list standard TO_192.168.2.0/24
+10 deny 172.16.2.0 0.0.0.255
+20 permit any
+
+!on R1 g0/1
+access-list 10 deny 172.16.1.0 0.0.0.255
+access-list 10 permit any
+
+!on R1 g0/0
+access-list 20 deny 172.16.2.0 0.0.0.255
+access-list 20 permit any
+
